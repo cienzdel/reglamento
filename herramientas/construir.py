@@ -24,7 +24,13 @@ PAGINA = {"nuevo": f"{WEB}/reglamento/nuevo", "antiguo": f"{WEB}/reglamento/anti
 PDF = {
     "nuevo": f"{ARCHIVOS}/borrador_reglamento_consejo_estudiantes_2026_v3.pdf",
     "antiguo": f"{ARCHIVOS}/reglamento_delegacion_alumnos_2015.pdf",
-    "antiguo_transcripcion": f"{ARCHIVOS}/reglamento_delegacion_alumnos_2015_transcripcion.pdf",
+    "antiguo_transcripcion": f"{ARCHIVOS}/reglamento_delegacion_alumnos_2015_transcripcion_0.pdf",
+}
+# Imágenes del Anexo: nombre en Drupal y tamaño. IMCE añade _0 al volver a subir un archivo cuyo nombre
+# sigue en la base de datos (logo nuevo, 26/11/2026).
+IMAGEN = {
+    "logo_consejo.png": ("reglamento_logo_consejo_0.png", 420, 200),
+    "logo_consejo_mini.png": ("reglamento_logo_consejo_mini.png", 200, 125),
 }
 
 
@@ -168,9 +174,10 @@ def html_texto(doc):
             etiqueta = f"<strong>{E(p['etiqueta'])}</strong> " if p["etiqueta"] else ""
             out.append(f'<p id="{ancla(p["id"])}"{margen}>{etiqueta}{E(p["texto"])}</p>')
             if p.get("imagen"):
-                ancho = 420 if "mini" not in p["imagen"] else 200
-                out.append(f'<p><img src="{ARCHIVOS}/reglamento_{p["imagen"]}" alt="Logotipo del Consejo de Estudiantes, '
-                           f'{"versión reducida" if "mini" in p["imagen"] else "versión completa"}" width="{ancho}"></p>')
+                archivo, ancho, alto = IMAGEN[p["imagen"]]
+                out.append(f'<p><img src="{ARCHIVOS}/{archivo}" alt="Logotipo del Consejo de Estudiantes, '
+                           f'{"versión reducida" if "mini" in p["imagen"] else "versión completa"}" '
+                           f'width="{ancho}" height="{alto}"></p>')
             if p.get("cola"):
                 out.append(f"<p>{E(p['cola'])}</p>")
     return "\n".join(out)
