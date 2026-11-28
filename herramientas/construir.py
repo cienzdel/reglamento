@@ -22,7 +22,7 @@ PAGES = "https://cienzdel.github.io/reglamento"
 ARCHIVOS = "/sites/cienzdel/files/archivos"
 PAGINA = {"nuevo": f"{WEB}/reglamento/nuevo", "antiguo": f"{WEB}/reglamento/antiguo"}
 PDF = {
-    "nuevo": f"{ARCHIVOS}/borrador_reglamento_consejo_estudiantes_2026_v3.pdf",
+    "nuevo": f"{ARCHIVOS}/borrador_reglamento_consejo_estudiantes_2026_v4.pdf",
     "antiguo": f"{ARCHIVOS}/reglamento_delegacion_alumnos_2015.pdf",
     "antiguo_transcripcion": f"{ARCHIVOS}/reglamento_delegacion_alumnos_2015_transcripcion_0.pdf",
 }
@@ -30,7 +30,7 @@ PDF = {
 # sigue en la base de datos (logo nuevo, 26/11/2026).
 IMAGEN = {
     "logo_consejo.png": ("reglamento_logo_consejo_0.png", 420, 200),
-    "logo_consejo_mini.png": ("reglamento_logo_consejo_mini.png", 200, 125),
+    "logo_consejo_mini.png": ("reglamento_logo_consejo_mini_0.png", 200, 125),
 }
 
 
