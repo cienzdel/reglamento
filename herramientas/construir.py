@@ -23,7 +23,8 @@ PAGES = "https://cienzdel.github.io/reglamento"
 ARCHIVOS = "/sites/cienzdel/files/archivos"
 PAGINA = {"nuevo": f"{WEB}/reglamento", "antiguo": f"{WEB}/reglamento/antiguo"}
 PDF = {
-    "nuevo": f"{ARCHIVOS}/reglamento_consejo_estudiantes_ciencias_2026.pdf",
+    # 04/12/2026: la subida por IMCE daba 500 en el servidor; el PDF se sirve desde Pages (pdf/ de este repo).
+    "nuevo": f"{PAGES}/pdf/reglamento_consejo_estudiantes_ciencias_2026.pdf",
     "antiguo": f"{ARCHIVOS}/reglamento_delegacion_alumnos_2015.pdf",
     "antiguo_transcripcion": f"{ARCHIVOS}/reglamento_delegacion_alumnos_2015_transcripcion_0.pdf",
 }
