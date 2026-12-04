@@ -4,7 +4,8 @@ Uso: python herramientas/construir.py
 Salida:
   datos/reglamentos.json   textos estructurados + índice de búsqueda (lo usan buscar/ y comparador/)
   datos/comparativa.json   fichas del comparador con el texto de cada celda ya resuelto
-  drupal/*.html            cuerpos de las páginas /reglamento, /reglamento/nuevo, /reglamento/antiguo
+  drupal/*.html            cuerpos de las páginas /reglamento (vigente, 2026), /reglamento/nuevo (sólo redirige
+                           a /reglamento, para no romper enlaces antiguos), /reglamento/antiguo (2015, histórico)
                            y /reglamento/comparador (se pegan en el editor de Drupal)
 """
 import html
@@ -20,12 +21,16 @@ RAIZ = os.path.normpath(os.path.join(os.path.dirname(__file__), ".."))
 WEB = "https://cienzdel.unizar.es"
 PAGES = "https://cienzdel.github.io/reglamento"
 ARCHIVOS = "/sites/cienzdel/files/archivos"
-PAGINA = {"nuevo": f"{WEB}/reglamento/nuevo", "antiguo": f"{WEB}/reglamento/antiguo"}
+PAGINA = {"nuevo": f"{WEB}/reglamento", "antiguo": f"{WEB}/reglamento/antiguo"}
 PDF = {
-    "nuevo": f"{ARCHIVOS}/borrador_reglamento_consejo_estudiantes_2026_v4.pdf",
+    "nuevo": f"{ARCHIVOS}/reglamento_consejo_estudiantes_ciencias_2026.pdf",
     "antiguo": f"{ARCHIVOS}/reglamento_delegacion_alumnos_2015.pdf",
     "antiguo_transcripcion": f"{ARCHIVOS}/reglamento_delegacion_alumnos_2015_transcripcion_0.pdf",
 }
+# Acuerdo 2026.33 del Consejo de Facultad (3/12/2026) y su Anexo, copias auténticas en ciencias.unizar.es.
+OFICIAL = "https://ciencias.unizar.es/sites/ciencias/files/users/fmlou/pdf/Asuntos_academicos"
+ACUERDO = f"{OFICIAL}/2026_33_aprob_reglamento_consejo_est_report.pdf"
+ANEXO = f"{OFICIAL}/anexo_2026_33_reglamento_consejo_estudiantes_cienc_report.pdf"
 # Imágenes del Anexo: nombre en Drupal y tamaño. IMCE añade _0 al volver a subir un archivo cuyo nombre
 # sigue en la base de datos (logo nuevo, 26/11/2026).
 IMAGEN = {
@@ -157,7 +162,7 @@ def comprobar_cobertura(antiguo_idx):
 # ---------------------------------------------------------------------------
 # HTML para Drupal (estilos en línea: el tema apenas estiliza el contenido)
 # ---------------------------------------------------------------------------
-AZUL = "#1b2a5c"
+AZUL = "#122562"
 E = html.escape
 
 
@@ -213,72 +218,68 @@ def buscador(doc, alto=300):
             f'style="border:1px solid #cfd5e2;border-radius:8px;width:100%;height:{alto}px" loading="lazy"></iframe>')
 
 
-def pagina_nuevo(doc):
+def pagina_vigente(doc):
+    """/reglamento: el Reglamento de 2026, en vigor desde el 4/12/2026."""
     aviso = caja(
-        "<p><strong>Propuesta, todavía no está en vigor.</strong> Es el borrador del Reglamento del Consejo de Estudiantes, "
-        "presentado en el pleno constitutivo del 22 de octubre de 2026. Incluye dos cambios propuestos después del pleno "
-        "y sometidos a aprobación por asentimiento hasta el 19 de noviembre de 2026: el plazo para delegar el voto "
-        f'(<a href="#{ancla("5.6")}">art. 5.6</a>) y el logotipo (<a href="#art-17">art. 17</a> y Anexo). '
-        "Entrará en vigor cuando lo ratifique el Consejo de Facultad; hasta entonces sigue vigente el "
-        '<a href="/reglamento/antiguo">Reglamento de 2015</a>.</p>'
-        f'<p style="margin-bottom:0"><a href="{PDF["nuevo"]}">Descargar el borrador en PDF</a> · '
-        '<a href="/reglamento/comparador">Ver qué cambia respecto al de 2015</a> · '
-        '<a href="mailto:cienzdel@unizar.es">Enviar comentarios</a></p>', "#fff6dc", "#e6c35c")
+        "<p><strong>Reglamento en vigor.</strong> Reglamento del Consejo de Estudiantes de la Facultad de Ciencias, "
+        "aprobado por el Pleno el 22 de octubre de 2026 y por el Consejo de Facultad el 3 de diciembre de 2026 "
+        f'(<a href="{ACUERDO}">Acuerdo 2026.33</a>). Está en vigor desde el 4 de diciembre de 2026 y sustituye al '
+        '<a href="/reglamento/antiguo">Reglamento de la Delegación de Alumnos de 2015</a>.</p>'
+        f'<p style="margin-bottom:0"><a href="{PDF["nuevo"]}">Descargar el Reglamento en PDF</a> · '
+        f'<a href="{ANEXO}">Texto oficial (Anexo del acuerdo, copia auténtica)</a> · '
+        '<a href="/reglamento/comparador">Qué cambió respecto al de 2015</a></p>')
+    historico = (
+        "<h2>Reglamentos anteriores</h2>"
+        '<p>El <a href="/reglamento/antiguo">Reglamento de la Delegación de Alumnos (modificación de 2015)</a> '
+        "se conserva como documento histórico, y el <a href=\"/reglamento/comparador\">comparador</a> explica, "
+        "tema a tema, qué cambió al pasar de la Delegación al Consejo de Estudiantes. "
+        'Más contexto en la <a href="/historia">historia del Consejo</a>.</p>')
     return "\n".join([
         aviso,
         "<h2>Buscar en el texto</h2>",
         buscador("nuevo"),
-        "<h2>Texto del borrador</h2>",
+        "<h2>Texto del Reglamento</h2>",
         html_indice(doc),
         html_texto(doc),
+        historico,
+    ])
+
+
+def pagina_nuevo_redireccion():
+    """/reglamento/nuevo: la propuesta ya es el Reglamento vigente; se conserva la ruta y se manda a /reglamento,
+    con el ancla (los enlaces antiguos apuntaban a /reglamento/nuevo#ap-…)."""
+    return "\n".join([
+        '<p>La propuesta de Reglamento del Consejo de Estudiantes ya está aprobada y en vigor desde el 4 de diciembre '
+        'de 2026. Su texto está en <a href="/reglamento">cienzdel.unizar.es/reglamento</a>.</p>',
+        "<script>location.replace('/reglamento' + location.hash);</script>",
     ])
 
 
 def pagina_antiguo(doc):
     aviso = caja(
-        "<p><strong>Reglamento en vigor.</strong> Reglamento de la Delegación de Alumnos de la Facultad de Ciencias, "
-        "en su modificación de junio de 2015. Se aplica hasta que el Consejo de Facultad ratifique el "
-        '<a href="/reglamento/nuevo">nuevo Reglamento</a>, que de momento es una propuesta.</p>'
+        "<p><strong>Documento histórico, derogado.</strong> Reglamento de la Delegación de Alumnos de la Facultad de "
+        "Ciencias, en su modificación de junio de 2015. Estuvo en vigor hasta el 3 de diciembre de 2026: lo sustituye el "
+        '<a href="/reglamento">Reglamento del Consejo de Estudiantes</a>, aprobado ese día por el Consejo de Facultad.</p>'
         f'<p style="margin-bottom:0"><a href="{PDF["antiguo"]}">PDF original</a> · '
         f'<a href="{PDF["antiguo_transcripcion"]}">Transcripción con la plantilla del Consejo (PDF)</a> · '
-        '<a href="/reglamento/comparador">Ver qué cambia en la propuesta</a></p>')
+        '<a href="/reglamento/comparador">Qué cambió en 2026</a></p>', "#eeeeee", "#8a8f99")
     nota = ('<p><em>El texto se reproduce literalmente, con las erratas del original. '
             "En caso de duda, vale el PDF original.</em></p>")
     return "\n".join([
         aviso,
         "<h2>Buscar en el texto</h2>",
         buscador("antiguo"),
-        "<h2>Texto del Reglamento</h2>",
+        "<h2>Texto del Reglamento de 2015</h2>",
         nota,
         html_indice(doc),
         html_texto(doc),
     ])
 
 
-def pagina_portada():
-    tarjeta = ('<div style="border:1px solid #cfd5e2;border-radius:8px;padding:14px 16px;margin:0 0 12px">'
-               '<h3 style="margin-top:0"><a href="{url}">{titulo}</a></h3><p style="margin-bottom:0">{texto}</p></div>')
-    return "\n".join([
-        "<p>El Consejo de Estudiantes se rige por su Reglamento. El de 2015 sigue en vigor, y el Pleno ha preparado "
-        "uno nuevo, adaptado a los Estatutos de la Universidad, que está pendiente de ratificación por el "
-        "Consejo de Facultad. Aquí puedes leer los dos, buscar en ellos y ver en qué se diferencian.</p>",
-        tarjeta.format(url="/reglamento/nuevo", titulo="Reglamento nuevo (propuesta)",
-                       texto="Borrador del Reglamento del Consejo de Estudiantes de la Facultad de Ciencias. "
-                             f'Texto completo y <a href="{PDF["nuevo"]}">PDF</a>.'),
-        tarjeta.format(url="/reglamento/antiguo", titulo="Reglamento antiguo (en vigor)",
-                       texto="Reglamento de la Delegación de Alumnos, modificación de junio de 2015. Texto completo, "
-                             f'<a href="{PDF["antiguo"]}">PDF original</a> y '
-                             f'<a href="{PDF["antiguo_transcripcion"]}">transcripción con la plantilla del Consejo</a>.'),
-        tarjeta.format(url="/reglamento/comparador", titulo="Comparador",
-                       texto="Qué cambia, tema a tema y explicado en pocas palabras, con los dos textos lado a lado."),
-        "<h2>Buscar en los dos reglamentos</h2>",
-        buscador("ambos", 400),
-    ])
-
-
 def pagina_comparador():
     return "\n".join([
-        "<p>Los cambios entre el Reglamento de 2015 y la propuesta, tema a tema. Pulsa «Ver el texto» en cualquier "
+        "<p>Qué cambió del Reglamento de la Delegación de 2015 al Reglamento del Consejo de Estudiantes de 2026, tema a "
+        "tema. Pulsa «Ver el texto» en cualquier "
         "cambio para ver los dos textos lado a lado, con lo añadido y lo eliminado resaltado.</p>",
         f'<p><a href="{PAGES}/comparador/">Abrir el comparador a pantalla completa</a></p>',
         f'<iframe src="{PAGES}/comparador/" title="Comparador del Reglamento" '
@@ -306,7 +307,7 @@ def main():
         json.dump({"temas": C.TEMAS, "esencial": C.ESENCIAL, "nombres": C.NOMBRES, "fichas": fichas,
                    "paginas": PAGINA, "pdf": {k: WEB + v for k, v in PDF.items()}},
                   fh, ensure_ascii=False, separators=(",", ":"))
-    for nombre, contenido in [("reglamento.html", pagina_portada()), ("reglamento-nuevo.html", pagina_nuevo(nuevo)),
+    for nombre, contenido in [("reglamento.html", pagina_vigente(nuevo)), ("reglamento-nuevo.html", pagina_nuevo_redireccion()),
                               ("reglamento-antiguo.html", pagina_antiguo(antiguo)),
                               ("reglamento-comparador.html", pagina_comparador())]:
         with open(os.path.join(RAIZ, "drupal", nombre), "w", encoding="utf-8") as fh:

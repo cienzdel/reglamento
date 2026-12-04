@@ -17,7 +17,7 @@
     antiguo: ["voto", "moción de censura", "quórum", "vocales", "delegado de Titulación", "Junta Electoral"],
     ambos: ["voto", "moción de censura", "quorum", "vocal", "titulación", "dimisión", "extraordinaria"],
   };
-  const NOMBRE = { nuevo: "Propuesta", antiguo: "2015" };
+  const NOMBRE = { nuevo: "2026 (vigente)", antiguo: "2015" };
 
   // Sin tildes y en minúsculas, conservando la longitud (para resaltar sobre el texto original).
   const plano = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();

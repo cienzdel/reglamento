@@ -1,4 +1,4 @@
-"""Contenido del comparador: qué cambia entre el Reglamento de 2015 y la propuesta de 2026.
+"""Contenido del comparador: qué cambia entre el Reglamento de 2015 y el de 2026.
 
 Cada cambio («ficha») tiene:
   id, tema, tipo ("nuevo" | "cambia" | "retoque"), titulo, resumen, puntos (opcional),

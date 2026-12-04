@@ -62,7 +62,7 @@
       .map((r) => r.replace(/^Art\. (\d+)\..*$/, "Art. $1")))];
     const a = refs("a"), n = refs("n");
     const txt = (l) => l.length ? l.join(", ") : "—";
-    return `2015: ${esc(txt(a))} &nbsp;→&nbsp; Propuesta: ${esc(txt(n))}`;
+    return `2015: ${esc(txt(a))} &nbsp;→&nbsp; 2026: ${esc(txt(n))}`;
   }
 
   function pintarFichas() {
@@ -157,7 +157,7 @@
   function pintarCelda(celda, tokens, marca, lado, rotulo) {
     if (!celda) {
       return `<div class="celda"><span class="rot">${rotulo}</span>` +
-        `<p class="vacia">${lado === "a" ? "No existía en 2015." : "Desaparece en la propuesta."}</p></div>`;
+        `<p class="vacia">${lado === "a" ? "No existía en 2015." : "Desaparece en el Reglamento de 2026."}</p></div>`;
     }
     const porSeg = celda.seg.map(() => []);
     for (const t of tokens) porSeg[t.s].push(t);
@@ -179,7 +179,7 @@
   }
 
   function textos(f) {
-    let h = `<div class="textos-cab"><div>Reglamento de 2015</div><div>Propuesta</div></div>`;
+    let h = `<div class="textos-cab"><div>Reglamento de 2015</div><div>Reglamento de 2026</div></div>`;
     for (const fila of f.filas) {
       const ta = fila.a ? trocear(fila.a) : [], tn = fila.n ? trocear(fila.n) : [];
       let nota = "";
@@ -192,7 +192,7 @@
           nota = `<p class="reescrito">Reescrito por completo: se muestran los dos textos sin marcar.</p>`;
         }
       } else { ta.forEach((t) => (t.k = true)); tn.forEach((t) => (t.k = true)); }
-      h += nota + `<div class="par">${pintarCelda(fila.a, ta, "del", "a", "2015")}${pintarCelda(fila.n, tn, "ins", "n", "Propuesta")}</div>`;
+      h += nota + `<div class="par">${pintarCelda(fila.a, ta, "del", "a", "2015")}${pintarCelda(fila.n, tn, "ins", "n", "2026")}</div>`;
     }
     return h;
   }
